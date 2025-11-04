@@ -1,0 +1,415 @@
+```{r}
+# =========================
+# Section A — Functions (10 tasks translated from the sheet)
+# =========================
+
+# 1. Define a function greet() that prints "Hello, there!".
+greet <- function() {
+  cat("Hello, there!\n")
+}
+greet()
+
+# 2. Define a function multiply that takes two parameters a and b and returns their product.
+multiply <- function(a, b) {
+  return(a * b)
+}
+multiply(3, 4)  # 12
+
+# 3. Define a function describe_pet with parameters pet_name and animal_type (default "dog").
+describe_pet <- function(pet_name, animal_type = "dog") {
+  cat(sprintf("I have a %s named %s.\n", animal_type, pet_name))
+}
+describe_pet("Rex")
+describe_pet("Whiskers", "cat")
+
+# 4. Create a function get_max that takes a numeric vector and returns the largest number.
+get_max <- function(nums) {
+  if (length(nums) == 0) return(NA)
+  return(max(nums, na.rm = TRUE))
+}
+get_max(c(3, 10, 2, -5))
+
+# 5. Create a function that defines a local variable and try to print it outside (demonstrate scope).
+scope_test <- function() {
+  local_var <- "inside"
+  cat("Inside function:", local_var, "\n")
+}
+scope_test()
+# The next line would error if uncommented because local_var is not in global scope:
+# cat(local_var)
+
+# 6. Create a global variable and write a function that prints it and returns its square.
+global_var <- 5
+print_global_and_square <- function() {
+  cat("Global var:", global_var, "\n")
+  return(global_var^2)
+}
+print_global_and_square()
+
+# 7. Create a lambda-like function that takes one argument and returns its square (anonymous function).
+square_fun <- function(x) x^2
+square_fun(6)
+
+# 8. Use Filter (equivalent to filter in sheet) with a lambda to get even numbers from a list.
+nums <- 1:10
+even_nums <- Filter(function(x) x %% 2 == 0, nums)
+even_nums
+
+# 9. Use lapply / sapply to convert Fahrenheit list to Celsius (C = (F - 32) * 5/9).
+fahrenheit <- c(0, 10, 20, 30, 40, 50, 212)
+celsius <- sapply(fahrenheit, function(F) (F - 32) * 5 / 9)
+celsius
+
+# 10. Write a recursive function countdown(n) that prints numbers from n to 1.
+countdown <- function(n) {
+  if (n <= 0) return(invisible(NULL))
+  cat(n, "\n")
+  countdown(n - 1)
+}
+countdown(5)
+
+# =========================
+# Section B — Data Structures: lists, vectors, data.frames, named lists (10 tasks)
+# =========================
+
+# 1. Create a list of your favorite colors and print the second item.
+colors <- list("red", "blue", "green", "yellow")
+colors[[2]]  # "blue"
+
+# 2. Use append to add a fourth color and print.
+colors <- append(colors, "purple")
+colors
+
+# 3. Create a tuple-like structure: in R use vector or list. Create a vector of months as strings.
+months_vec <- c("Jan", "Feb", "Mar", "Apr", "May")
+months_vec
+
+# 4. Create a dictionary (named list) with keys 'name','age','courses'
+student <- list(name = "Alice", age = 21, courses = c("Math", "R Programming"))
+student
+
+# 5. Access and print the 'age' from the student dict.
+student$age
+
+# 6. Add a new key-value pair 'year' = 2 into student.
+student$year <- 2
+student
+
+# 7. Use a set-like structure from indices: unique of a vector.
+some_list <- c(1,2,2,3,4,5,4)
+unique(some_list)
+
+# 8. Remove an item from a vector (remove the 3rd element).
+v <- c(1,2,3,4,5); v <- v[-3]; v
+
+# 9. Use names() to get keys of named list (like keys of dict).
+names(student)
+
+# 10. Use intersect() to find common elements between two sets.
+intersect(c(1,2,3), c(2,3,4))
+
+# =========================
+# Section C — Data Science & "Pandas / sklearn" exercises (Iris dataset etc.)
+# =========================
+
+# 1. Load datasets (use base R datasets: iris is built-in).
+data(iris)
+head(iris, 5)
+
+# 2. Use str() and summary() to view information.
+str(iris)
+summary(iris)
+
+# 3. Create a DataFrame from a list/dictionary:
+df_from_list <- data.frame(Name = c("Alice", "Bob"), Age = c(24, 35))
+df_from_list
+
+# 4. Use subset / dplyr to show only rows with Sepal.Length > 5 (example).
+subset(iris, Sepal.Length > 5)[1:5, ]
+
+# 5. Add a new column 'City' to the iris copy.
+iris2 <- iris
+iris2$City <- sample(c("London", "New York", "Paris"), nrow(iris2), replace = TRUE)
+head(iris2)
+
+# 6. Use read.csv to read a CSV (example commented — replace filename).
+# mydata <- read.csv("data.csv")
+
+# 7. Use plotting (simple) — scatter plot sepal length vs sepal width.
+plot(iris$Sepal.Length, iris$Sepal.Width, main = "Sepal L vs W", xlab = "Sepal.Length", ylab = "Sepal.Width", pch = 19)
+
+# 8. Train/test split equivalent: sample indices.
+set.seed(123)
+idx <- sample(1:nrow(iris), size = 0.8 * nrow(iris))
+train <- iris[idx, ]
+test <- iris[-idx, ]
+nrow(train); nrow(test)
+
+# 9. Basic ML: fit a simple linear model predicting Sepal.Length from Sepal.Width (example).
+lm1 <- lm(Sepal.Length ~ Sepal.Width, data = train)
+summary(lm1)
+preds <- predict(lm1, newdata = test)
+head(preds)
+
+# 10. Save a plot as PNG (example).
+png(filename = "sepal_scatter.png", width = 600, height = 400)
+plot(iris$Sepal.Length, iris$Sepal.Width, main = "Sepal L vs W", xlab = "Sepal.Length", ylab = "Sepal.Width", pch = 19)
+dev.off()
+cat("Saved sepal_scatter.png in working directory.\n")
+
+# =========================
+# Section D — "NumPy" exercises mapped to R arrays/matrices
+# =========================
+
+# 1. Create a 3x3 matrix filled with zeros.
+mat_zeros <- matrix(0, nrow = 3, ncol = 3)
+mat_zeros
+
+# 2. Create a 1D array from list c(1,2,3,4,5)
+arr1d <- c(1,2,3,4,5)
+arr1d
+
+# 3. Create a 2x3 array filled with zeros (matrix).
+matrix(0, nrow = 2, ncol = 3)
+
+# 4. Create a 4x4 matrix filled with ones.
+matrix(1, nrow = 4, ncol = 4)
+
+# 5. Create seq of 10 evenly spaced numbers between 0 and 1.
+seq(0, 1, length.out = 10)
+
+# =========================
+# Section E — Variables & Data Types (from sheet) — 10 tasks
+# =========================
+
+# 1. Create a variable called name and assign your name to it. Print it.
+name <- "Ouattara"
+print(name)
+
+# 2. Create two variables num1 and num2 and print their sum.
+num1 <- 7; num2 <- 13; print(num1 + num2)
+
+# 3. Create a variable is_raining boolean TRUE and print its type.
+is_raining <- TRUE
+typeof(is_raining)
+
+# 4. Ask user for favorite number and print (use readline - commented because interactive).
+# fav <- as.numeric(readline(prompt = "Enter your favorite number: "))
+# print(fav)
+
+# 5. Convert the string "100" to numeric and show its type.
+x <- as.integer("100"); x; typeof(x)
+
+# 6. price = 9.99 convert to integer and print.
+price <- 9.99
+as.integer(price)  # becomes 9 in R (truncates toward 0)
+
+# 7. Create a multi-line string:
+multi <- "This is line one.\nThis is line two."
+cat(multi, "\n")
+
+# 8. Use string multiplication equivalent: repeat the word "Hello" 5 times in one line.
+paste(rep("Hello", 5), collapse = " ")
+
+# 9. Combine string and number (convert number to string).
+score <- 95
+message <- paste("My score is", as.character(score))
+print(message)
+
+# 10. Check if "apple" is in the string "I have an apple and a banana".
+grepl("apple", "I have an apple and a banana")
+
+# =========================
+# Section F — Operators (10 tasks)
+# =========================
+
+# 1. Calculate area of circle radius 5 (use pi).
+r <- 5
+area <- pi * r^2
+area
+
+# 2. Use modulo to check if 17 is even.
+17 %% 2 == 0
+
+# 3. Use += equivalent: x <- x + 10
+x <- 5; x <- x + 10; x
+
+# 4. Compare two numbers using > and <=
+5 > 3
+3 <= 3
+
+# 5. Check if age between 13 and 19 inclusive.
+age <- 16
+age >= 13 & age <= 19
+
+# 6. Use OR operator to check char in 'y' or 'n'
+char <- "y"
+char %in% c("y", "n")
+
+# 7. Use not operator to flip logical.
+is_logged_in <- TRUE
+!is_logged_in
+
+# 8. Create two lists (vectors) and check if identical (same object not applicable as in python)
+list_a <- c(1,2,3)
+list_b <- c(1,2,3)
+identical(list_a, list_b)
+
+# 9. Check if number 5 is in list [1,2,3,4,5]
+5 %in% c(1,2,3,4,5)
+
+# 10. Check if variable is NULL (identity).
+var <- NULL
+is.null(var)
+
+# =========================
+# Section G — Control Flow (if/else, loops) (10 tasks)
+# =========================
+
+# 1. If statement that prints "Positive" if number > 0.
+n <- 3
+if (n > 0) cat("Positive\n")
+
+# 2. If-else printing "Even" or "Odd".
+n <- 4
+if (n %% 2 == 0) cat("Even\n") else cat("Odd\n")
+
+# 3. if-elif-else grade example.
+grade <- 85
+if (grade < 50) {
+  cat("F\n")
+} else if (grade <= 69) {
+  cat("C\n")
+} else if (grade <= 89) {
+  cat("B\n")
+} else {
+  cat("A\n")
+}
+
+# 4. For loop iterate through fruits and print.
+fruits <- c("apple", "banana", "cherry")
+for (f in fruits) cat(f, "\n")
+
+# 5. For loop sum numbers 1 to 10.
+s <- 0
+for (i in 1:10) s <- s + i
+s
+
+# 6. While loop to print numbers 5 down to 1.
+i <- 5
+while (i >= 1) {
+  cat(i, "\n")
+  i <- i - 1
+}
+
+# 7. While loop asking user for input until they type "stop" (commented interactive).
+# repeat {
+#   ans <- readline(prompt = "Type 'stop' to finish: ")
+#   if (tolower(ans) == "stop") break
+# }
+
+# 8. Nested for loop to print 4x4 grid of "#".
+for (r in 1:4) {
+  for (c in 1:4) cat("#")
+  cat("\n")
+}
+
+# 9. Use break to exit for loop when variable equals 5.
+for (i in 1:10) {
+  if (i == 5) break
+  cat(i, "\n")
+}
+
+# 10. Use next (continue) to skip printing number 5.
+for (i in 1:10) {
+  if (i == 5) next
+  cat(i, " ")
+}
+cat("\n")
+
+# =========================
+# Section H — Indexing, slicing, & plotting tasks (from last photo)
+# =========================
+
+set.seed(1)
+
+# 1. Create a 5x5 array filled with random numbers sampled from normal distribution.
+mat_rand <- matrix(rnorm(25), nrow = 5, ncol = 5)
+mat_rand
+
+# 2. Create a 2D array shape and print dimensions.
+dim(mat_rand)
+
+# 3. Create a vector arr <- 1:10 and print elements 1 to 3.
+arr <- 1:10
+arr[1:3]
+
+# 4. From array arr, print elements from index 1 to 3 and create new array.
+arr_sub <- arr[1:3]; arr_sub
+
+# 5. Boolean indexing: from arr get elements greater than 3
+arr[arr > 3]
+
+# 6. Basic math: create arrays a and b and calculate and print element-wise sum.
+a <- c(1,2,3); b <- c(4,5,6)
+a + b
+
+# 7. Create two arrays a, b and print their elements as a series (use data.frame).
+series <- data.frame(A = c("Alice", "Bob"), B = c("Anna", "Bob"))
+series
+
+# 8. pandas-like: create data.frame, view first 2 rows using head().
+df_demo <- data.frame(Name = c("Alice", "Bob", "Charlie"), Age = c(25, 30, 22))
+head(df_demo, 2)
+
+# 9. Use subset to select a column and show summary.
+summary(df_demo$Age)
+
+# 10. Use describe equivalent (summary()) on entire data frame.
+summary(df_demo)
+
+# =========================
+# Section I — Matplotlib-like plotting tasks (translated to base R)
+# =========================
+
+# 1. Simple plot of list 1:5
+plot(1:5, main = "Simple plot 1..5", type = "b")
+
+# 2. Add title and labels to a plot
+plot(1:5, main = "My Plot", xlab = "X", ylab = "Y")
+
+# 3. Scatter plot with x and y values
+plot(x = c(1,2,3,4,5), y = c(2,4,6,8,10), main = "Scatter x vs y", pch = 19)
+
+# 4. Bar chart for categories
+barplot(c(5,3,4), names.arg = c("A", "B", "C"), main = "Bar Chart")
+
+# 5. Histogram of 1000 random normal values
+hist(rnorm(1000), main = "Histogram (normal)", xlab = "Value")
+
+# 6. Create subplots: in base R use par(mfrow)
+par(mfrow = c(1,2))
+plot(1:5, main = "Plot 1")
+plot(5:1, main = "Plot 2")
+par(mfrow = c(1,1))
+
+# 7. Add legend to a plot
+plot(1:5, type = "b", col = 1)
+lines(1:5, (1:5)^1.5, type = "b", col = 2)
+legend("topleft", legend = c("x", "x^1.5"), lty = 1, col = c(1,2))
+
+# 8. Set axis limits and save a PNG (example)
+png("two_plots.png", width = 600, height = 400)
+plot(1:10, (1:10)^2, ylim = c(0, 120))
+dev.off()
+cat("Saved two_plots.png\n")
+
+# Reset graphics parameters if needed
+graphics.off()
+
+# =========================
+# End of script
+# =========================
+
+```
+
